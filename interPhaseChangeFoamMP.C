@@ -142,6 +142,17 @@ int main(int argc, char *argv[])
     	dimensionedScalar Gswitch("Gswitch", dimless, MPCoeffs_);
     	dimensionedScalar sCoeff("sCoeff", dimless, MPCoeffs_);
 
+	// Regularisation of 1/sqrt(|dp|) in the bubble growth rate:
+	//   sqrt(|dp|) -> |dp|/sqrt(|dp| + pEps)
+	// bounds the implicit pressure coefficient by 1/sqrt(pEps)
+	// (default 0.01*pSat, same idea as SchnerrSauer)
+	dimensionedScalar pEps_
+	(
+	    "pEps",
+	    dimPressure,
+	    MPCoeffs_.getOrDefault<scalar>("pEps", 0.01*pSat_.value())
+	);
+
   
 	// Averaged bubble radius
 	volScalarField AveR("AveR", ((N0_*r0_*r0_/3)+F1)/((N0_*r0_/3)+F0));

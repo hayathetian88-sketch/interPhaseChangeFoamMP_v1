@@ -26,11 +26,15 @@
 
 
 // expansion/shrinkage speed of bubble
+    // driving pressure difference  dp = pSat - p - 2*sigma/R,  p = p_rgh + rho*gh
+    volScalarField dpR("dpR", pSat_ - (p_rgh + rho*gh) - 2.0*sigma_/AveR);
+
     volScalarField gR(
-	"gR", 
-	((1.0-alpha1)*Cg_*pos(pSat_-p_rgh-2.0*sigma_/AveR)-alpha1*Cl_*neg(pSat_-p_rgh-2.0*sigma_/AveR))
+	"gR",
+	((1.0-alpha1)*Cg_*pos(dpR)-alpha1*Cl_*neg(dpR))
                 /(alpha0_+alpha1*(1.0-alpha1))
-	*0.8164965*sqrt(1.0/rho1*mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR))
+	// regularised sqrt(|dp|), consistent with the implicit form in pEqn.H
+	*0.8164965*sqrt(1.0/rho1)*mag(dpR)/sqrt(mag(dpR) + pEps_)
 //	(Cg_*pos(pSat_-p_rgh-2.0*sigma_/AveR)-Cl_*neg(pSat_-p_rgh-2.0*sigma_/AveR))
 //	*0.8164965*sqrt(1.0/rho1*mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR))
 	);

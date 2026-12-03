@@ -36,11 +36,8 @@
 
  //Info<< "\DebugInfo_PEqn_5\n" << endl;
 
-    Pair<tmp<volScalarField>> vDotP = mixture->vDotP();
-
-              
-    const volScalarField& vDotcP = vDotP[0]();
-    const volScalarField& vDotvP = vDotP[1]();
+    // mixture->vDotP() removed: its result was unused and it contains an
+    // unregularised 1/sqrt(|p0 - p - 2 sigma/R|) (p0 = 0) that can trip SIGFPE
 
 
 
@@ -77,12 +74,21 @@
 //        << "  Max(" << alpha1.name() << ") = " << max(alpha1).value()
 //        << endl;
 
+    // driving pressure difference from the previous iterate,
+    // dp = pSat - p - 2*sigma/R  with  p = p_rgh + rho*gh
+    // (same definition as the implicit term below)
+    volScalarField dpR("dpR", pSat_ - (p_rgh + rho*gh) - 2.0*sigma_/AveR);
+
+    // Linearised coefficient: source = gR/rho2*(p - pSat + 2 sigma/R)
+    // with gR ~ 1/sqrt(|dp|).  Unregularised, gR -> infinity as dp -> 0,
+    // so a tiny |dp| from the previous iterate gives a huge coefficient and
+    // an overshooting source when p moves.  sqrt(|dp| + pEps) bounds it.
     volScalarField gR(
-	"gR", 
+	"gR",
 	-4.0/3.0*constant::mathematical::pi*(rho1-rho2)*3.0*F2*alpha1
 //	 /(alpha0_+alpha1*(1.0-alpha1))
-	*sCoeff*(Cg_*pos(pSat_-p_rgh-2.0*sigma_/AveR) + Cl_*neg(pSat_-p_rgh-2.0*sigma_/AveR))
-	*0.8164965*sqrt(1.0/rho1/mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR))
+	*sCoeff*(Cg_*pos(dpR) + Cl_*neg(dpR))
+	*0.8164965*sqrt(1.0/rho1)/sqrt(mag(dpR) + pEps_)
 	);
 
 
