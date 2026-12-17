@@ -28,11 +28,11 @@
 // expansion/shrinkage speed of bubble
     volScalarField gR(
 	"gR", 
-	((1.0-alpha1)*Cg_*pos(pSat_-p_rgh-2.0*sigma_/AveR)-alpha1*Cl_*neg(pSat_-p_rgh-2.0*sigma_/AveR))
-                /(alpha0_+alpha1*(1.0-alpha1))
-	*0.8164965*sqrt(1.0/rho1*mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR))
-//	(Cg_*pos(pSat_-p_rgh-2.0*sigma_/AveR)-Cl_*neg(pSat_-p_rgh-2.0*sigma_/AveR))
-//	*0.8164965*sqrt(1.0/rho1*mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR))
+	// ((1.0-alpha1)*Cg_*pos(pSat_-p_rgh-2.0*sigma_/AveR)-alpha1*Cl_*neg(pSat_-p_rgh-2.0*sigma_/AveR))
+    //             /(alpha0_+alpha1*(1.0-alpha1))
+	// *0.8164965*sqrt(1.0/rho1*mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR))
+	(Cg_*pos(pSat_-p_rgh-2.0*sigma_/AveR)-Cl_*neg(pSat_-p_rgh-2.0*sigma_/AveR))
+	*0.8164965*sqrt(1.0/rho1*(mag(pSat_+rho*gh-p_rgh-2.0*sigma_/AveR)))
 	);
 
 
